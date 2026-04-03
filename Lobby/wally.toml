@@ -1,0 +1,14 @@
+[package]
+name = "kirpr/lobby"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+Knit = "sleitnick/knit@^1.7"
+Matter = "matter-ecs/matter@^0.8"
+Trove = "sleitnick/trove@^1.2"
+Fusion = "elttob/fusion@^0.3"
+
+[dev-dependencies]
+TestEZ = "roblox/testez@0.4.1"

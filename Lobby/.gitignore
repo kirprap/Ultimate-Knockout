@@ -1,0 +1,14 @@
+# Project place file
+/Lobby.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+#Package Files
+/Packages/*
+/DevPackages/*
+sourcemap.json
+
+#vscode settings
+/.vscode/*

@@ -1,0 +1,47 @@
+{
+  "name": "Lobby",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "Packages": {
+        "$className": "Folder",
+        "$path": "Packages"
+      },
+      "DevPackages": {
+        "$className": "Folder",
+        "$path": "DevPackages"
+      },
+
+     "$path": "src/Shared",
+     "$ignoreUnknownInstances": true,
+     "IgnoreFolder":{
+      "$className": "Folder",
+      "$ignoreUnknownInstances": true
+     }
+    },
+
+    "ServerScriptService": {
+      "$path": "src/Server",
+      "$ignoreUnknownInstances": true
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "src/Client"
+      }
+    },
+
+    "Workspace": {
+      "$ignoreUnknownInstances": true,
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Position": [0, -10, 0],
+          "Size": [512, 20, 512]
+        }
+      }
+    }
+  }
+}
