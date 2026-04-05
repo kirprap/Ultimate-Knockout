@@ -8,13 +8,7 @@ type kit = {
     defense: number,
 }
 
-export type data = { -- will be used in datastore later
-    coins:number,
-    wins:number,
-    kit:string
-}
-
-local kitsEnum: { [string]: kit } = { --this enum is used to identify kits, values maybe exagerrated
+local kitsEnum: { [string]: kit } = { --this enum is used to identify kits
     outboxer = {
         speed = 50,
         power = 15,

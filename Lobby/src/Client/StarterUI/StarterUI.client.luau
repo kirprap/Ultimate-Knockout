@@ -1,5 +1,5 @@
 local Fusion = require(game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("Fusion"))
-
+local Knit = require(game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("Knit"))
 local scope = Fusion:scoped()
 
 local RunService = game:GetService("RunService")
@@ -15,6 +15,11 @@ for _, button in pairs(StarterUI:GetChildren()) do
 end
 
 local time = scope:Value(0)
+
+local RollingUI = Knit.GetController("RollingUI")
+local function onRollClicked()
+    RollingUI:setVisible(true)
+end
 
 RunService.RenderStepped:Connect(function(dt)
     time:set(Fusion.peek(time) + dt)
@@ -67,6 +72,16 @@ for name, button in pairs(buttons) do
                 task.wait(0.02)
             end
             shakeOffset:set(0)
+        end)
+    elseif name =="RollButton" then
+        button.MouseButton1Click:Connect(function()
+            -- Simple shake effect on click
+            for i = 1, 10 do
+                shakeOffset:set(math.random(-5, 5))
+                task.wait(0.02)
+            end
+            shakeOffset:set(0)
+            onRollClicked()
         end)
     end
 
