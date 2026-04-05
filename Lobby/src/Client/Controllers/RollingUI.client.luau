@@ -4,7 +4,6 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Types = require(ReplicatedStorage.modules.types)
 local KitsEnum = Types.kitsEnum
 local Player = game.Players.LocalPlayer
-local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local DatastoreService = nil
 local scope = Fusion:scoped()
@@ -15,6 +14,7 @@ RollingUiController.visible = scope:Value(false)
 RollingUiController.currentKit = scope:Value("")
 RollingUiController.kits = {}
 RollingUiController.coins = scope:Value(0)
+RollingUiController._anim = {}
 
 local COST_PER_ROLL = 10
 
@@ -38,7 +38,6 @@ end
 
 function RollingUiController:_setData(data: any)
 	DatastoreService:editData(data)
-	return
 end
 
 function RollingUiController:_setupKits()
@@ -53,10 +52,13 @@ function RollingUiController:Roll()
 	if self:_getCoins() < COST_PER_ROLL then
 		return
 	end
+
 	local data = self:_getData()
 	local newKit = self.kits[math.random(1, #self.kits)]
+
 	data.kit = newKit
 	data.coins = self:_getCoins() - COST_PER_ROLL
+
 	self:_setData(data)
 	self.currentKit:set(newKit)
 	self.coins:set(data.coins)
@@ -66,13 +68,30 @@ function RollingUiController:setVisible(visible: boolean)
 	self.visible:set(visible)
 end
 
+-- ========================
+-- INIT (CLEAN NOW)
+-- ========================
+
 function RollingUiController:KnitInit()
-	-- Safe to do here: just wiring up UI bindings to reactive state.
-	-- No service calls happen yet.
 	self:_setupKits()
 
 	local gui = Player.PlayerGui:WaitForChild("RollingGUI", 5)
+	if not gui then
+		warn("RollingUI: GUI not found")
+		return
+	end
 
+	self:_setupUI(gui)
+	self:_setupKitObserver(gui)
+	self:_setupAnimations(gui)
+	self:_setupButtons(gui)
+end
+
+-- ========================
+-- UI SETUP
+-- ========================
+
+function RollingUiController:_setupUI(gui)
 	scope:Hydrate(gui)({ Enabled = self.visible })
 	scope:Hydrate(gui.Main.CurrentKit)({ Text = self.currentKit })
 
@@ -81,9 +100,15 @@ function RollingUiController:KnitInit()
 			return "$" .. tostring(use(self.coins))
 		end),
 	})
+end
 
-	-- Removed the duplicate declaration
+-- ========================
+-- KIT OBSERVER
+-- ========================
+
+function RollingUiController:_setupKitObserver(gui)
 	local kitObserver = scope:Observer(self.currentKit)
+
 	kitObserver:onChange(function()
 		local currentKitName = Fusion.peek(self.currentKit)
 		local kitData = KitsEnum[currentKitName]
@@ -94,26 +119,30 @@ function RollingUiController:KnitInit()
 		end
 
 		local stats = gui.Main.Stats
+
 		for k, v in kitData do
 			local statFrame = stats:FindFirstChild(k)
 			if not statFrame then
-				warn("RollingUI: No frame found for stat:", k)
+				warn("RollingUI: No frame for stat:", k)
 				continue
 			end
 
-			-- FindFirstChildOfClass searches by type, not by name,
-			-- so it's robust regardless of what the TextLabel is named.
 			local label = statFrame:FindFirstChildOfClass("TextLabel")
 			if not label then
-				warn("RollingUI: No TextLabel inside stat frame:", k)
+				warn("RollingUI: Missing TextLabel in:", k)
 				continue
 			end
 
 			label.Text = k .. ": " .. tostring(v)
 		end
 	end)
+end
 
-	-- BUTTON ANIMATIONS
+-- ========================
+-- ANIMATIONS
+-- ========================
+
+function RollingUiController:_setupAnimations(gui)
 	local time = scope:Value(0)
 
 	RunService.RenderStepped:Connect(function(dt)
@@ -121,27 +150,24 @@ function RollingUiController:KnitInit()
 	end)
 
 	local rollButton = gui.Main.RollButton
+
 	local isHovering = scope:Value(false)
 	local shakeOffset = scope:Value(0)
-	local exitButton = gui.Main.ExitButton
 
 	local seed = math.random() * 10
 	local basePos = rollButton.Position
 
-	-- FLOATING
 	local floatY = scope:Computed(function(use)
 		local t = use(time)
 		return math.sin(t * 2 + seed) * 5
 	end)
 
-	-- HOVER SPRING
 	local hoverTarget = scope:Computed(function(use)
 		return use(isHovering) and -10 or 0
 	end)
 
 	local hoverSpring = scope:Spring(hoverTarget, 25, 0.8)
 
-	-- FINAL POSITION (combining all offsets)
 	local finalPos = scope:Computed(function(use)
 		local floatOffset = use(floatY)
 		local hoverOffset = use(hoverSpring)
@@ -155,24 +181,39 @@ function RollingUiController:KnitInit()
 		)
 	end)
 
-	-- APPLY REACTIVELY
 	scope:Observer(finalPos):onChange(function()
 		rollButton.Position = Fusion.peek(finalPos)
 	end)
 
-	-- ROLL BUTTON CLICK — shake then roll
+	self._anim = {
+		isHovering = isHovering,
+		shakeOffset = shakeOffset
+	}
+end
+
+-- ========================
+-- BUTTONS
+-- ========================
+
+function RollingUiController:_setupButtons(gui)
+	local rollButton = gui.Main.RollButton
+	local exitButton = gui.Main.ExitButton
+
+	local isHovering = self._anim.isHovering
+	local shakeOffset = self._anim.shakeOffset
+
 	scope:Hydrate(rollButton)({
 		[Fusion.OnEvent("Activated")] = function()
 			for i = 1, 10 do
 				shakeOffset:set(math.random(-5, 5))
 				task.wait(0.02)
 			end
+
 			shakeOffset:set(0)
 			self:Roll()
 		end,
 	})
 
-	-- HOVER EVENTS
 	rollButton.MouseEnter:Connect(function()
 		isHovering:set(true)
 	end)
@@ -186,6 +227,7 @@ function RollingUiController:KnitInit()
 			self:setVisible(false)
 		end
 	})
+
 	exitButton.MouseEnter:Connect(function()
 		isHovering:set(true)
 	end)
@@ -195,18 +237,21 @@ function RollingUiController:KnitInit()
 	end)
 end
 
+-- ========================
+-- START
+-- ========================
+
 function RollingUiController:KnitStart()
-    DatastoreService = Knit.GetService("DatastoreService")
+	DatastoreService = Knit.GetService("DatastoreService")
 
-    -- Wait for data to be available before doing anything
-    local data = self:_getData()
-    if not data then
-        warn("RollingUI: Failed to load player data on start")
-        return
-    end
+	local data = self:_getData()
+	if not data then
+		warn("RollingUI: Failed to load data")
+		return
+	end
 
-    self.currentKit:set(data.kit)
-    self.coins:set(data.coins)
+	self.currentKit:set(data.kit)
+	self.coins:set(data.coins)
 end
 
 return RollingUiController

@@ -57,6 +57,10 @@ function DatastoreService:_isValidChange(oldData: Data, newData: Data)
 		if oldData[k] ~= newData[k] then
 			if validChanges[k] ~= true then
 				return false
+			elseif k == "coins" then
+				if newData[k] > oldData[k] then --increasing coins should be set by the server
+					return false
+				end
 			end
 		end
 	end
