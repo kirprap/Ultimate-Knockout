@@ -69,7 +69,7 @@ function RollingUiController:setVisible(visible: boolean)
 end
 
 -- ========================
--- INIT (CLEAN NOW)
+-- INIT
 -- ========================
 
 function RollingUiController:KnitInit()

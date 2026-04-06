@@ -2,44 +2,164 @@
   "name": "Lobby",
   "tree": {
     "$className": "DataModel",
-
     "ReplicatedStorage": {
-      "Packages": {
-        "$className": "Folder",
-        "$path": "Packages"
-      },
       "DevPackages": {
-        "$className": "Folder",
         "$path": "DevPackages"
       },
-
-     "$path": "src/Shared",
-     "$ignoreUnknownInstances": true,
-     "IgnoreFolder":{
-      "$className": "Folder",
-      "$ignoreUnknownInstances": true
-     }
-    },
-
-    "ServerScriptService": {
-      "$path": "src/Server",
-      "$ignoreUnknownInstances": true
-    },
-
-    "StarterPlayer": {
-      "StarterPlayerScripts": {
-        "$path": "src/Client"
+      "Packages": {
+        "$path": "Packages"
+      },
+      "Shared": {
+        "$path": "src/Shared"
+      },
+      "modules": {
+        "$className": "Folder",
+        "types": {
+          "$className": "ModuleScript",
+          "$properties": {
+            "Source": "local tr = require(game:GetService(\"ReplicatedStorage\").Packages.Trove)\nlocal _trove = tr.new()\n\ntype kit = {\n\tspeed: number,\n\tpower: number,\n\tstamina: number,\n    defense: number,\n}\n\nlocal kitsEnum: { [string]: kit } = { --this enum is used to identify kits\n    outboxer = {\n        speed = 50,\n        power = 15,\n        stamina = 35,\n        defense = 45,\n    },\n\n    pressure = {\n        speed = 30,\n        power = 40,\n        stamina = 40,\n        defense = 20,\n    },\n\n    slugger = {\n        speed = 20,\n        power = 55,\n        stamina = 25,\n        defense = 15,\n    },\n\n    swarmer = {\n        speed = 45,\n        power = 30,\n        stamina = 30,\n        defense = 20,\n    },\n\n    boxer_puncher = {\n        speed = 35,\n        power = 35,\n        stamina = 30,\n        defense = 35,\n    },\n\n    counter = {\n        speed = 40,\n        power = 30,\n        stamina = 30,\n        defense = 45,\n    },\n\n    brawler = {\n        speed = 25,\n        power = 40,\n        stamina = 35,\n        defense = 15,\n    }\n}\n\nreturn {\n\tkitsEnum = kitsEnum,\n}\n"
+          }
+        }
       }
     },
-
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/Server"
+      }
+    },
+    "StarterGui": {
+      "PlayGUI": {
+        "$className": "ScreenGui",
+        "Main": {
+          "$className": "Frame",
+          "ExitButton": {
+            "$className": "ImageButton",
+            "$properties": {
+              "BorderSizePixel": 0,
+              "BackgroundTransparency": 1,
+              "BorderColor3": [0, 0, 0],
+              "Size": [[0.2154, 0.0], [0.0807, 0.0]],
+              "Position": [[0.0, 0.0], [0.586, 0.0]],
+              "BackgroundColor3": [1, 1, 1],
+              "ImageContent": "rbxassetid://123506236433352"
+            }
+          },
+          "Label": {
+            "$className": "TextLabel",
+            "$properties": {
+              "Text": "Coming Soon...",
+              "BorderSizePixel": 0,
+              "TextColor3": [1, 1, 1],
+              "BorderColor3": [0, 0, 0],
+              "TextSize": 100,
+              "Position": [[0.2521, 0.0], [0.1488, 0.0]],
+              "Size": [[0.462, 0.0], [0.4527, 0.0]],
+              "TextStrokeColor3": [0.1451, 0.051, 1],
+              "BackgroundTransparency": 1,
+              "BackgroundColor3": [1, 1, 1],
+              "TextStrokeTransparency": 0,
+              "FontFace": {
+                "family": "rbxasset://fonts/families/JosefinSans.json",
+                "weight": "Regular",
+                "style": "Italic",
+                "cachedFaceId": null
+              }
+            }
+          },
+          "$properties": {
+            "BorderSizePixel": 0,
+            "Size": [[1.0033, 0.0], [1.5, 0.0]],
+            "BorderColor3": [0, 0, 0],
+            "BackgroundColor3": [0, 0, 0],
+            "Position": [[0.0, 0.0], [-0.1, 0.0]]
+          }
+        },
+        "$properties": {
+          "ZIndexBehavior": "Sibling",
+          "ScreenInsets": "DeviceSafeInsets",
+          "Enabled": false
+        }
+      },
+      "RollingGUI": {
+        "$className": "ScreenGui",
+        "$properties": {
+          "ZIndexBehavior": "Sibling",
+          "ScreenInsets": "DeviceSafeInsets",
+          "Enabled": false
+        }
+      },
+      "StartingGUI": {
+        "$className": "ScreenGui",
+        "PlayButton": {
+          "$className": "ImageButton",
+          "UIAspectRatioConstraint": {
+            "$className": "UIAspectRatioConstraint",
+            "$properties": {
+              "AspectRatio": 3.4273
+            }
+          },
+          "$properties": {
+            "BorderSizePixel": 0,
+            "ScaleType": "Tile",
+            "Size": [[0.2579, 0.0], [0.1387, 0.0]],
+            "BorderColor3": [0, 0, 0],
+            "Position": [[0.3707, 0.0], [0.8361, 0.0]],
+            "ImageContent": "rbxassetid://101811907538982",
+            "BackgroundTransparency": 1,
+            "BackgroundColor3": [1, 1, 1]
+          }
+        },
+        "RollButton": {
+          "$className": "ImageButton",
+          "UIAspectRatioConstraint": {
+            "$className": "UIAspectRatioConstraint",
+            "$properties": {
+              "AspectRatio": 4.6154
+            }
+          },
+          "$properties": {
+            "BorderSizePixel": 0,
+            "BackgroundTransparency": 1,
+            "BorderColor3": [0, 0, 0],
+            "Size": [[0.2462, 0.0], [0.0984, 0.0]],
+            "Position": [[0.0246, 0.0], [0.8752, 0.0]],
+            "BackgroundColor3": [1, 1, 1],
+            "ImageContent": "rbxassetid://123506236433352"
+          }
+        },
+        "$properties": {
+          "ZIndexBehavior": "Sibling",
+          "ScreenInsets": "DeviceSafeInsets"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/Client"
+        }
+      }
+    },
     "Workspace": {
-      "$ignoreUnknownInstances": true,
-      "Baseplate": {
+      "Camera": {
+        "$className": "Camera",
+        "$properties": {
+          "CFrame": [-30.5304, 26.4751, 7.7657, -0.246, 0.7094, -0.6605, 0, 0.6815, 0.7319, 0.9693, 0.18, -0.1677],
+          "Focus": [-29.1439, 24.956, 8.1103, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        }
+      },
+      "Folder": {
+        "$className": "Folder"
+      },
+      "Ignore": {
+        "$className": "Folder"
+      },
+      "Part": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Position": [0, -10, 0],
-          "Size": [512, 20, 512]
+          "CFrame": [15, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+          "Size": [68, 1.2, 72]
         }
       }
     }
